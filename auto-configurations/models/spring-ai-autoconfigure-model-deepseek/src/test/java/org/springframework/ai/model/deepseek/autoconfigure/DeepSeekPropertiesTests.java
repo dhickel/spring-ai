@@ -19,6 +19,7 @@ package org.springframework.ai.model.deepseek.autoconfigure;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.ai.deepseek.DeepSeekChatModel;
+import org.springframework.ai.deepseek.api.DeepSeekApi;
 import org.springframework.ai.model.tool.autoconfigure.ToolCallingAutoConfiguration;
 import org.springframework.ai.retry.autoconfigure.SpringAiRetryAutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -112,6 +113,8 @@ public class DeepSeekPropertiesTests {
 				"spring.ai.deepseek.chat.stop=boza,koza",
 				"spring.ai.deepseek.chat.temperature=0.55",
 				"spring.ai.deepseek.chat.top-p=0.56",
+				"spring.ai.deepseek.chat.thinking.type=enabled",
+				"spring.ai.deepseek.chat.reasoning-effort=max",
 				"spring.ai.deepseek.chat.user=userXYZ"
 				)
 			// @formatter:on
@@ -132,6 +135,10 @@ public class DeepSeekPropertiesTests {
 				assertThat(chatProperties.getStop()).contains("boza", "koza");
 				assertThat(chatProperties.getTemperature()).isEqualTo(0.55);
 				assertThat(chatProperties.getTopP()).isEqualTo(0.56);
+				assertThat(chatProperties.getThinking()).isEqualTo(DeepSeekApi.Thinking.enabled());
+				assertThat(chatProperties.getReasoningEffort()).isEqualTo("max");
+				assertThat(chatProperties.toOptions().getThinking()).isEqualTo(DeepSeekApi.Thinking.enabled());
+				assertThat(chatProperties.toOptions().getReasoningEffort()).isEqualTo("max");
 			});
 	}
 

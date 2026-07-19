@@ -25,6 +25,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.deepseek.api.DeepSeekApi;
+import org.springframework.ai.deepseek.api.DeepSeekApi.Thinking;
 import org.springframework.ai.deepseek.api.ResponseFormat;
 import org.springframework.ai.model.tool.DefaultToolCallingChatOptions;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
@@ -96,6 +97,16 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 	 */
 	private final @Nullable Integer topLogprobs;
 
+	/**
+	 * Controls whether DeepSeek thinking mode is enabled or disabled.
+	 */
+	private final @Nullable Thinking thinking;
+
+	/**
+	 * Controls the reasoning effort for thinking mode. Supported values are high and max.
+	 */
+	private final @Nullable String reasoningEffort;
+
 
 	private final @Nullable List<DeepSeekApi.FunctionTool> tools;
 
@@ -125,7 +136,8 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 			@Nullable Integer maxTokens, @Nullable Double presencePenalty,
 			@Nullable ResponseFormat responseFormat, @Nullable List<String> stop,
 			@Nullable Double temperature, @Nullable Double topP, @Nullable Boolean logprobs,
-			@Nullable Integer topLogprobs, @Nullable List<DeepSeekApi.FunctionTool> tools,
+			@Nullable Integer topLogprobs, @Nullable Thinking thinking, @Nullable String reasoningEffort,
+			@Nullable List<DeepSeekApi.FunctionTool> tools,
 			@Nullable Object toolChoice,
 			@Nullable List<ToolCallback> toolCallbacks, @Nullable Map<String, Object> toolContext) {
 		this.model = model != null ? model : DeepSeekApi.DEFAULT_CHAT_MODEL.getValue();
@@ -138,6 +150,8 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 		this.topP = topP;
 		this.logprobs = logprobs;
 		this.topLogprobs = topLogprobs;
+		this.thinking = thinking;
+		this.reasoningEffort = reasoningEffort;
 		this.tools = tools != null ? List.copyOf(tools) : null;
 		this.toolChoice = toolChoice;
 		this.toolCallbacks = toolCallbacks != null ? List.copyOf(toolCallbacks) : null;
@@ -213,6 +227,24 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 		return this.topLogprobs;
 	}
 
+	/**
+	 * Return the DeepSeek thinking mode configuration.
+	 * @return thinking mode configuration, or {@code null} to use the API default
+	 * @since 2.0.1
+	 */
+	public @Nullable Thinking getThinking() {
+		return this.thinking;
+	}
+
+	/**
+	 * Return the reasoning effort for thinking mode.
+	 * @return reasoning effort, or {@code null} to use the API default
+	 * @since 2.0.1
+	 */
+	public @Nullable String getReasoningEffort() {
+		return this.reasoningEffort;
+	}
+
 	@Override
 	public @Nullable Integer getTopK() {
 		return null;
@@ -243,6 +275,8 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 			.responseFormat(this.responseFormat)
 			.logprobs(this.logprobs)
 			.topLogprobs(this.topLogprobs)
+			.thinking(this.thinking)
+			.reasoningEffort(this.reasoningEffort)
 			.tools(this.tools)
 			.toolChoice(this.toolChoice);
 	}
@@ -251,7 +285,8 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 	public int hashCode() {
 		return Objects.hash(this.model, this.frequencyPenalty, this.logprobs, this.topLogprobs,
 				this.maxTokens,  this.presencePenalty, this.responseFormat,
-				this.stop, this.temperature, this.topP, this.tools, this.toolChoice,
+				this.stop, this.temperature, this.topP, this.thinking, this.reasoningEffort,
+				this.tools, this.toolChoice,
 				this.toolCallbacks, this.toolContext);
 	}
 
@@ -268,6 +303,8 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 		return Objects.equals(this.model, other.model) && Objects.equals(this.frequencyPenalty, other.frequencyPenalty)
 				&& Objects.equals(this.logprobs, other.logprobs)
 				&& Objects.equals(this.topLogprobs, other.topLogprobs)
+				&& Objects.equals(this.thinking, other.thinking)
+				&& Objects.equals(this.reasoningEffort, other.reasoningEffort)
 				&& Objects.equals(this.maxTokens, other.maxTokens)
 				&& Objects.equals(this.presencePenalty, other.presencePenalty)
 				&& Objects.equals(this.responseFormat, other.responseFormat)
@@ -298,6 +335,10 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 		protected @Nullable Boolean logprobs;
 
 		protected @Nullable Integer topLogprobs;
+
+		protected @Nullable Thinking thinking;
+
+		protected @Nullable String reasoningEffort;
 
 		protected @Nullable List<DeepSeekApi.FunctionTool> tools;
 
@@ -332,6 +373,47 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 			return self();
 		}
 
+		/**
+		 * Configure DeepSeek thinking mode.
+		 * @param thinking thinking mode configuration
+		 * @return this builder
+		 * @since 2.0.1
+		 */
+		public B thinking(@Nullable Thinking thinking) {
+			this.thinking = thinking;
+			return self();
+		}
+
+		/**
+		 * Enable DeepSeek thinking mode.
+		 * @return this builder
+		 * @since 2.0.1
+		 */
+		public B enableThinking() {
+			return thinking(Thinking.enabled());
+		}
+
+		/**
+		 * Disable DeepSeek thinking mode.
+		 * @return this builder
+		 * @since 2.0.1
+		 */
+		public B disableThinking() {
+			return thinking(Thinking.disabled());
+		}
+
+		/**
+		 * Configure the reasoning effort for thinking mode. DeepSeek supports
+		 * {@code high} and {@code max}.
+		 * @param reasoningEffort reasoning effort
+		 * @return this builder
+		 * @since 2.0.1
+		 */
+		public B reasoningEffort(@Nullable String reasoningEffort) {
+			this.reasoningEffort = reasoningEffort;
+			return self();
+		}
+
 		public B tools(@Nullable List<DeepSeekApi.FunctionTool> tools) {
 			this.tools = tools;
 			return self();
@@ -354,6 +436,12 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 				if (that.topLogprobs != null) {
 					this.topLogprobs = that.topLogprobs;
 				}
+				if (that.thinking != null) {
+					this.thinking = that.thinking;
+				}
+				if (that.reasoningEffort != null) {
+					this.reasoningEffort = that.reasoningEffort;
+				}
 				if (that.tools != null) {
 					if (this.tools == null) {
 						this.tools = new ArrayList<>(that.tools);
@@ -375,7 +463,7 @@ public class DeepSeekChatOptions implements ToolCallingChatOptions {
 		public DeepSeekChatOptions build() {
 			return new DeepSeekChatOptions(this.model, this.frequencyPenalty, this.maxTokens, this.presencePenalty,
 					this.responseFormat, this.stopSequences, this.temperature, this.topP, this.logprobs,
-					this.topLogprobs, this.tools, this.toolChoice,
+					this.topLogprobs, this.thinking, this.reasoningEffort, this.tools, this.toolChoice,
 					this.toolCallbacks, this.toolContext);
 		}
 

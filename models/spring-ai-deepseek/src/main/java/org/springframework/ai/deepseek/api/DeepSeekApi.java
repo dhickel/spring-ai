@@ -226,6 +226,49 @@ public class DeepSeekApi {
 	}
 
 	/**
+	 * Controls whether DeepSeek thinking mode is enabled or disabled.
+	 *
+	 * @param type thinking mode state
+	 * @since 2.0.1
+	 */
+	public record Thinking(@JsonProperty("type") Type type) {
+
+		/**
+		 * Create an enabled thinking configuration.
+		 * @return enabled thinking configuration
+		 * @since 2.0.1
+		 */
+		public static Thinking enabled() {
+			return new Thinking(Type.ENABLED);
+		}
+
+		/**
+		 * Create a disabled thinking configuration.
+		 * @return disabled thinking configuration
+		 * @since 2.0.1
+		 */
+		public static Thinking disabled() {
+			return new Thinking(Type.DISABLED);
+		}
+
+		/**
+		 * DeepSeek thinking mode state.
+		 *
+		 * @since 2.0.1
+		 */
+		public enum Type {
+
+			@JsonProperty("enabled")
+			ENABLED,
+
+			@JsonProperty("disabled")
+			DISABLED
+
+		}
+
+	}
+
+	/**
 	 * DeepSeek Chat Completion
 	 * <a href="https://api-docs.deepseek.com/quick_start/pricing">Models</a>
 	 */
@@ -454,6 +497,8 @@ public class DeepSeekApi {
 	 *
 	 * @param messages A list of messages comprising the conversation so far.
 	 * @param model ID of the model to use.
+	 * @param thinking Controls whether thinking mode is enabled or disabled.
+	 * @param reasoningEffort Controls thinking effort. Supported values are high and max.
 	 * @param frequencyPenalty Number between -2.0 and 2.0. Positive values penalize new
 	 * tokens based on their existing frequency in the text so far, decreasing the model's
 	 * likelihood to repeat the same line verbatim.
@@ -501,6 +546,8 @@ public class DeepSeekApi {
 	public record ChatCompletionRequest(// @formatter:off
 			@JsonProperty("messages") List<ChatCompletionMessage> messages,
 			@JsonProperty("model") @Nullable String model,
+			@JsonProperty("thinking") @Nullable Thinking thinking,
+			@JsonProperty("reasoning_effort") @Nullable String reasoningEffort,
 			@JsonProperty("frequency_penalty") @Nullable Double frequencyPenalty,
 			@JsonProperty("max_tokens") @Nullable Integer maxTokens, // Use maxCompletionTokens instead
 			@JsonProperty("presence_penalty") @Nullable Double presencePenalty,
@@ -524,7 +571,7 @@ public class DeepSeekApi {
 		 */
 		@SuppressWarnings("NullAway") // Model nullable here due to streaming
 		public ChatCompletionRequest(List<ChatCompletionMessage> messages, Boolean stream) {
-			this(messages, null, null, null, null, null,
+			this(messages, null, null, null, null, null, null, null,
 					null, stream, null, null, null, null, null, null);
 		}
 
@@ -536,7 +583,7 @@ public class DeepSeekApi {
 		 * @param temperature What sampling temperature to use, between 0 and 1.
 		 */
 		public ChatCompletionRequest(List<ChatCompletionMessage> messages, String model, Double temperature) {
-			this(messages, model, null,
+			this(messages, model, null, null, null,
 		null, null, null, null,  false,  temperature, null,
 			null, null, null, null);
 		}
@@ -551,7 +598,7 @@ public class DeepSeekApi {
 		 * as they become available, with the stream terminated by a data: [DONE] message.
 		 */
 		public ChatCompletionRequest(List<ChatCompletionMessage> messages, String model, Double temperature, boolean stream) {
-			this(messages, model, null,
+			this(messages, model, null, null, null,
 					null, null, null, null,  stream,  temperature, null,
 				null, null, null, null);
 		}

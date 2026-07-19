@@ -24,6 +24,8 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.deepseek.api.DeepSeekApi;
 import org.springframework.ai.deepseek.api.DeepSeekApi.ChatCompletionMessage;
+import org.springframework.ai.tool.function.FunctionToolCallback;
+import org.springframework.ai.util.JsonHelper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -56,6 +58,41 @@ public class DeepSeekChatCompletionRequestTests {
 
 		assertThat(request.model()).isEqualTo("PROMPT_MODEL");
 		assertThat(request.temperature()).isEqualTo(99.9D);
+	}
+
+	@Test
+	void createRequestWithThinkingControlsAndTools() {
+		var client = DeepSeekChatModel.builder().deepSeekApi(DeepSeekApi.builder().apiKey("TEST").build()).build();
+		var tool = FunctionToolCallback.builder("lookup", input -> "result")
+			.description("Lookup a value")
+			.inputType(String.class)
+			.build();
+		var options = DeepSeekChatOptions.builder()
+			.model("deepseek-v4-pro")
+			.enableThinking()
+			.reasoningEffort("max")
+			.toolCallbacks(List.of(tool))
+			.build();
+
+		var request = client.createRequest(new Prompt("Test message content", options), false);
+
+		assertThat(request.thinking()).isEqualTo(DeepSeekApi.Thinking.enabled());
+		assertThat(request.reasoningEffort()).isEqualTo("max");
+		assertThat(request.tools()).hasSize(1);
+		assertThat(new JsonHelper().toJson(request)).contains("\"thinking\":{\"type\":\"enabled\"}",
+				"\"reasoning_effort\":\"max\"");
+	}
+
+	@Test
+	void createStreamingRequestWithThinkingDisabled() {
+		var client = DeepSeekChatModel.builder().deepSeekApi(DeepSeekApi.builder().apiKey("TEST").build()).build();
+		var options = DeepSeekChatOptions.builder().model("deepseek-v4-flash").disableThinking().build();
+
+		var request = client.createRequest(new Prompt("Test message content", options), true);
+
+		assertThat(request.stream()).isTrue();
+		assertThat(request.thinking()).isEqualTo(DeepSeekApi.Thinking.disabled());
+		assertThat(request.reasoningEffort()).isNull();
 	}
 
 	@Test

@@ -79,4 +79,24 @@ class DeepSeekChatOptionsTests extends AbstractChatOptionsTests<DeepSeekChatOpti
 		assertThat(DeepSeekChatOptions.builder().clone().build().getTools()).isNull();
 	}
 
+	@Test
+	void thinkingOptionsArePreservedWhenMutatedAndCombined() {
+		DeepSeekChatOptions options = DeepSeekChatOptions.builder().enableThinking().reasoningEffort("high").build();
+
+		DeepSeekChatOptions mutated = options.mutate().reasoningEffort("max").build();
+
+		assertThat(mutated.getThinking()).isEqualTo(DeepSeekApi.Thinking.enabled());
+		assertThat(mutated.getReasoningEffort()).isEqualTo("max");
+
+		DeepSeekChatOptions combined = DeepSeekChatOptions.builder()
+			.disableThinking()
+			.build()
+			.mutate()
+			.combineWith(options.mutate())
+			.build();
+
+		assertThat(combined.getThinking()).isEqualTo(DeepSeekApi.Thinking.enabled());
+		assertThat(combined.getReasoningEffort()).isEqualTo("high");
+	}
+
 }

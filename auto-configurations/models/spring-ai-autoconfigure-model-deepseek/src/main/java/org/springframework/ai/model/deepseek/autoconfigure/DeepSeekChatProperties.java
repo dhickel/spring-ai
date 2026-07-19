@@ -21,6 +21,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import org.springframework.ai.deepseek.DeepSeekChatOptions;
+import org.springframework.ai.deepseek.api.DeepSeekApi.Thinking;
 import org.springframework.ai.deepseek.api.ResponseFormat;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
@@ -68,6 +69,10 @@ public class DeepSeekChatProperties extends DeepSeekParentProperties {
 	private @Nullable Boolean logprobs;
 
 	private @Nullable Integer topLogprobs;
+
+	private @Nullable Thinking thinking;
+
+	private @Nullable String reasoningEffort;
 
 	public boolean isEnabled() {
 		return this.enabled;
@@ -173,6 +178,22 @@ public class DeepSeekChatProperties extends DeepSeekParentProperties {
 		this.topLogprobs = topLogprobs;
 	}
 
+	public @Nullable Thinking getThinking() {
+		return this.thinking;
+	}
+
+	public void setThinking(@Nullable Thinking thinking) {
+		this.thinking = thinking;
+	}
+
+	public @Nullable String getReasoningEffort() {
+		return this.reasoningEffort;
+	}
+
+	public void setReasoningEffort(@Nullable String reasoningEffort) {
+		this.reasoningEffort = reasoningEffort;
+	}
+
 	public DeepSeekChatOptions toOptions() {
 		return DeepSeekChatOptions.builder()
 			.model(this.model)
@@ -185,6 +206,8 @@ public class DeepSeekChatProperties extends DeepSeekParentProperties {
 			.topP(this.topP)
 			.logprobs(this.logprobs)
 			.topLogprobs(this.topLogprobs)
+			.thinking(this.thinking)
+			.reasoningEffort(this.reasoningEffort)
 			.build();
 	}
 

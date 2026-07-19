@@ -392,6 +392,8 @@ public class DeepSeekChatModel implements ChatModel {
 		Assert.state(options != null, "requestOptions must not be null");
 		request = new ChatCompletionRequest(request.messages(),
 				ModelOptionsUtils.mergeOption(options.getModel(), request.model()),
+				ModelOptionsUtils.mergeOption(options.getThinking(), request.thinking()),
+				ModelOptionsUtils.mergeOption(options.getReasoningEffort(), request.reasoningEffort()),
 				ModelOptionsUtils.mergeOption(options.getFrequencyPenalty(), request.frequencyPenalty()),
 				ModelOptionsUtils.mergeOption(options.getMaxTokens(), request.maxTokens()),
 				ModelOptionsUtils.mergeOption(options.getPresencePenalty(), request.presencePenalty()),
@@ -407,9 +409,10 @@ public class DeepSeekChatModel implements ChatModel {
 		// Add the tool definitions to the request's tools parameter.
 		List<ToolDefinition> toolDefinitions = this.toolCallingManager.resolveToolDefinitions(options);
 		if (!CollectionUtils.isEmpty(toolDefinitions)) {
-			request = new ChatCompletionRequest(request.messages(), request.model(), request.frequencyPenalty(),
-					request.maxTokens(), request.presencePenalty(), request.responseFormat(), request.stop(),
-					request.stream(), request.temperature(), request.topP(), request.logprobs(), request.topLogprobs(),
+			request = new ChatCompletionRequest(request.messages(), request.model(), request.thinking(),
+					request.reasoningEffort(), request.frequencyPenalty(), request.maxTokens(),
+					request.presencePenalty(), request.responseFormat(), request.stop(), request.stream(),
+					request.temperature(), request.topP(), request.logprobs(), request.topLogprobs(),
 					this.getFunctionTools(toolDefinitions), request.toolChoice());
 		}
 
